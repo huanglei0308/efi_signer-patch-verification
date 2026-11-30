@@ -160,7 +160,7 @@ sbverify --cert /tmp/cert.pem /tmp/signed.efi
 
 **结果**：`Signature verification OK`。
 
-**解读**：前面那行 `warning: data remaining[...]: gaps between PE/COFF sections?` 是 PE 节区对齐的常规提示（未签名的原始镜像同样存在），不是错误。关键是最后一行 OK——说明签名值、摘要、证书三者自洽。
+**解读**：前面那行 `warning: data remaining[...]: gaps between PE/COFF sections?` 是 PE 节区对齐的常规提示（未签名的原始镜像同样存在；`sbverify` 把它输出到 stderr），不是错误。关键是最后一行 OK——说明签名值、摘要、证书三者自洽。
 
 ---
 
@@ -176,7 +176,7 @@ osslsigncode verify -in /tmp/signed.efi -CAfile /tmp/cert.pem | grep -E 'message
 
 **结果**：`Current message digest` 与 `Calculated message digest` 两行完全相同（`BF6B6DFD…4FB9`），`Number of certificates: 1`。
 
-**解读**：`Current` 是从签名块里读出来的、`Calculated` 是按 authenticode 规则重新算的，两者一致说明签名覆盖范围正确。注意这条命令的退出码是 255，末尾还会打印 `Failed`／`unable to get certificate CRL`：`osslsigncode` 校验证书链时要求 CRL，自签测试 CA 没有 CRL。这与签名值无关——摘要一致、且第 8 步的 `sbverify` 已给出 OK。
+**解读**：`Current` 是从签名块里读出来的、`Calculated` 是按 authenticode 规则重新算的，两者一致说明签名覆盖范围正确。注意这条命令的退出码非 0（本次实测为 1），末尾还会打印 `Failed`／`unable to get certificate CRL`：`osslsigncode` 校验证书链时要求 CRL，自签测试 CA 没有 CRL。这与签名值无关——摘要一致、且第 8 步的 `sbverify` 已给出 OK。
 
 ---
 
